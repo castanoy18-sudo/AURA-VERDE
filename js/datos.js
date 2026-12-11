@@ -28,13 +28,26 @@ var CATEGORIAS = [
 ];
 
 /* Joyas
-   Foto: guardar la imagen en fotos/ con el mismo nombre de la joya 
-   Para otro nombre o varias fotos: fotos: ['a', 'b'] (sin extensión).
+
+   FOTOS (se guardan en la carpeta fotos/)
+   ----------------------------------------
+   · Una sola foto: ponle el mismo nombre de la joya y listo, no hay que escribir nada.
+       nombre: 'Joya 1'  ->  fotos/Joya 1.jpg
+
+   · Foto que cambia al pasar el mouse: agrega la línea  fotos: [...]  dentro del bloque de la joya.
+       fotos: ['joya1-frente', 'joya1-lado'],
+         - la 1ª es la que se ve normal
+         - la 2ª aparece al pasar el mouse, y al quitarlo vuelve la 1ª
+         - los nombres van sin extensión (sirven jpg, png o webp)
+         - si pones más de 2, las demás salen al abrir la joya
+
    Nueva joya: copia un bloque, pégalo al final de su lista y sepáralo con coma.
    precio: '' = precio a consultar. */
 
 /* ---------- anillos ---------- */
 var anillos = [
+  /* Ejemplo con 2 fotos (la línea va después de nombre):
+     { ref: 'AN-001', nombre: 'Joya 1', fotos: ['joya1-frente', 'joya1-lado'], precio: '$ 000.000', ... } */
   { ref: 'AN-001', nombre: 'Joya 1', precio: '$ 000.000', tag: 'Nuevo',
     metal: 'Oro de prueba', piedra: 'Diamante', desc: 'Descripción de prueba',
     specs: { 'Metal': 'Oro de prueba', 'Piedra': 'Diamante 0,30 ct', 'Tallas': '5 a 9' } },
@@ -129,6 +142,7 @@ document.addEventListener('error', function (e) {
   var partes = ruta.split('.');
   var siguiente = tipos[tipos.indexOf(partes.pop()) + 1];
   if (siguiente) { img.src = partes.join('.') + '.' + siguiente; return; }
+  if (img.matches('.pcard__media img + img')) { img.remove(); return; }  /* 2ª foto que no existe: se ignora */
   var vacio = document.createElement('span');
   vacio.className = 'sin-foto';
   img.replaceWith(vacio);

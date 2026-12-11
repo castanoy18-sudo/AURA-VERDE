@@ -1466,3 +1466,14 @@ body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock
 .ftr__hr{color:var(--dim);font-size:13px;line-height:1.5}
 .ftr #ftr-wa{display:block;margin-top:2px;color:var(--dim);font-size:13px;letter-spacing:.04em}
 .qv__note{font-size:12.5px;color:var(--dim);letter-spacing:.02em}
+
+/* ===== VISTA PREVIA: la 2ª foto aparece al pasar el mouse y vuelve a la 1ª al quitarlo ===== */
+.pcard__media img{transition:opacity .55s var(--ease),transform 1.2s var(--ease)}
+@media (hover:hover) and (pointer:fine){
+  .pcard__media:has(img + img) img:first-child{transform:none!important}
+  .pcard:hover .pcard__media:has(img + img) img + img{opacity:1;transform:scale(1.03)}
+}
+@media (hover:none){
+  .pcard:hover .pcard__media img + img{opacity:0}
+  .pcard:hover .pcard__media img:first-child{transform:none}
+}

@@ -1,12 +1,12 @@
-/* Edita aquí: WhatsApp, categorías y joyas.
+/* Aqui edito:  WhatsApp, categorías y joyas.
    Etiquetas válidas (tag): Nuevo, Agotado, Oferta, Últimas unidades, Más vendido,
    Por encargo, Reservado, Edición limitada, o '' para ninguna. */
 
-/* WhatsApp: indicativo + número, sin + ni espacios (ej. 573001234567) */
+/* WhatsApp: (ej. 573001234567) */
 var CONFIG = {
   marca: 'Aura Verde',
   whatsapp: '570000000000',
-  anuncios: ['Asesoría personalizada por WhatsApp', 'Oro y esmeraldas seleccionados', 'Piezas hechas a mano'],
+  anuncios: ['Asesoría personalizada por WhatsApp', 'Oro y Esmeraldas Seleccionados', 'Piezas hechas a mano'],
   frases: ['Joyería en oro y esmeraldas', 'Hecho a mano', 'Asesoría por WhatsApp'],
   mensajes: {
     joya: 'Hola {marca} ✨ Me interesa la pieza *{nombre}* (ref. {ref}).\n¿Me pueden dar más detalles? Precio, tallas o medidas y disponibilidad. ¡Gracias!',
@@ -26,8 +26,8 @@ var CATEGORIAS = [
 ];
 
 /* Joyas
-   Foto: guarda la imagen en fotos/ con el mismo nombre de la joya (ej. fotos/Joya 1.jpg;
-   sirve jpg, png, jpeg o webp). Para otro nombre o varias fotos: fotos: ['a', 'b'] (sin extensión).
+   Foto: guardar la imagen en fotos/ con el mismo nombre de la joya 
+   Para otro nombre o varias fotos: fotos: ['a', 'b'] (sin extensión).
    Nueva joya: copia un bloque, pégalo al final de su lista y sepáralo con coma.
    precio: '' = precio a consultar. */
 
@@ -95,7 +95,7 @@ var dijes = [
 ];
 
 
-/* Si agregas una sección nueva, inclúyela aquí */
+/* una sección nueva, va  aquí */
 var JOYAS = [];
 [
   ['Anillos',   'ring',     anillos],
@@ -117,7 +117,7 @@ JOYAS.forEach(function (j) {
   if (!j.fotos.length) j.fotos = ['fotos/' + j.nombre + '.jpg'];
 });
 
-/* Prueba otras extensiones; si no hay foto, muestra el laurel */
+/*si no hay foto = laurel */
 document.addEventListener('error', function (e) {
   var img = e.target;
   if (img.tagName !== 'IMG') return;

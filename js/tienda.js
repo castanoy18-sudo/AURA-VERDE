@@ -20,10 +20,17 @@
   var nt = $('[data-hero-next-img]');
   if (nt) nt.setAttribute('data-fallback', '<div style="width:44px;color:var(--gold)">' + ART.ring + '</div>');
 
+  function saludo() { var h = new Date().getHours(); return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'; }
   function fill(t, j) {
-    return t.replace(/\{marca\}/g, CONFIG.marca).replace(/\{nombre\}/g, j ? j.nombre : '').replace(/\{ref\}/g, j ? j.ref : '');
+    return t.replace(/\{saludo\}/g, saludo()).replace(/\{marca\}/g, CONFIG.marca).replace(/\{nombre\}/g, j ? j.nombre : '').replace(/\{ref\}/g, j ? j.ref : '');
   }
   function waLink(text) { return 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
+  (function () {
+    var n = String(CONFIG.whatsapp || '').replace(/\D/g, ''), t = '+' + n;
+    if (/^57\d{10}$/.test(n)) t = '+57 ' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8);
+    var f = document.getElementById('ftr-wa'); if (f) f.textContent = t;
+    var h = document.getElementById('ftr-hr'); if (h) { if (CONFIG.horario) h.textContent = CONFIG.horario; else h.parentNode.removeChild(h); }
+  })();
   $$('[data-wa]').forEach(function (a) { a.href = waLink(fill(CONFIG.mensajes[a.getAttribute('data-wa')] || CONFIG.mensajes.general)); });
   $('#yr').textContent = new Date().getFullYear();
 
@@ -244,7 +251,7 @@
   function favMessage() {
     var lines = [];
     favs.forEach(function (r) { JOYAS.forEach(function (j) { if (j.ref === r) lines.push('• ' + j.nombre + ' (ref. ' + j.ref + ')'); }); });
-    return 'Hola ' + CONFIG.marca + ' ✨ Me interesan estas piezas:\n' + lines.join('\n') + '\n¿Me pueden dar precio y disponibilidad? ¡Gracias!';
+    return fill('{saludo}, {marca}.\nMe interesan las siguientes piezas:\n\n') + lines.join('\n') + '\n\n¿Podrían confirmarme precio y disponibilidad? Gracias de antemano.';
   }
   function updateFavUI() {
     var n = favs.length;
@@ -802,7 +809,7 @@
     });
     function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
     function fm(n, d) { return n.toFixed(d).replace('.', ','); }
-    function wa(txt) { return waLink(fill('Hola {marca} ✨ ' + txt)); }
+    function wa(txt) { return waLink(fill('{saludo}, {marca}.\n' + txt)); }
     function hint(el, t) { el.innerHTML = '<p class="tl__hint">' + t + '</p>'; }
 
     /* Anillos: talla US, diámetro (mm) = 11,63 + 0,8128 x talla */
@@ -821,11 +828,11 @@
       cur = size; (window.AV_TALLA = window.AV_TALLA || {}).anillo = size;
       var d = dia(size), c = d * Math.PI, r = d * 1.6, lbl = fm(size, size % 1 ? 1 : 0);
       var rare = size < 4 || size > 11 ? ' Es una talla poco común: escríbenos y la hacemos a tu medida.' : '';
-      var msg = (how === 'c' ? 'Medí mi dedo y me salió' : how === 'd' ? 'Medí un anillo mío y me salió' : 'Elegí en la tabla') + ' la talla ' + lbl + '. ¿Me ayudan a confirmarla?';
+      var msg = (how === 'c' ? 'Medí mi dedo y la talla que me corresponde es la' : how === 'd' ? 'Medí un anillo mío y la talla que me corresponde es la' : 'Elegí en la tabla la talla') + ' ' + lbl + '. ¿Podrían confirmármela?';
       res.innerHTML = '<div class="tl__out"><svg class="tl__ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="' + (r + 3.5) + '"/><path d="M' + (50 - r) + ' 50H' + (50 + r) + '"/><text x="50" y="45">' + fm(d, 1) + ' mm</text></svg>' +
         '<div class="tl__big"><small>Tu talla</small><b>' + lbl + '</b></div></div>' +
         '<p>Contorno ' + fm(c, 1) + ' mm. Entre dos tallas, elige la mayor.' + rare + '</p>' +
-        '<a class="btn btn--gold" target="_blank" rel="noopener" href="' + wa(msg) + '">Confirmar mi talla por WhatsApp</a>';
+        '<a class="btn btn--gold" target="_blank" rel="noopener" href="' + wa(msg) + '">Confirmar mi talla con un asesor</a>';
       chart();
     }
     function ring() {
@@ -857,10 +864,10 @@
     var bi = $('#tl-br-in'), br = $('#tl-br-res'), bc = $('#tl-br-chart');
     function brShow(w) {
       var rec = Math.round((w + 2) * 2) / 2; (window.AV_TALLA = window.AV_TALLA || {}).pulsera = rec;
-      var msg = 'Mi muñeca mide ' + fm(w, 1) + ' cm y quiero una pulsera de ' + fm(rec, 1) + ' cm. ¿Me ayudan a confirmarlo?';
+      var msg = 'Mi muñeca mide ' + fm(w, 1) + ' cm y el largo de pulsera recomendado es de ' + fm(rec, 1) + ' cm. ¿Podrían confirmármelo?';
       br.innerHTML = '<div class="tl__big"><small>Largo recomendado</small><b>' + fm(rec, 1) + ' cm</b></div>' +
         '<div class="tl__tri"><div><small>Ajustada</small><b>' + fm(w + 1.5, 1) + '</b></div><div class="rec"><small>Cómoda</small><b>' + fm(w + 2, 1) + '</b></div><div><small>Holgada</small><b>' + fm(w + 3, 1) + '</b></div></div>' +
-        '<a class="btn btn--gold" target="_blank" rel="noopener" href="' + wa(msg) + '">Confirmar por WhatsApp</a>';
+        '<a class="btn btn--gold" target="_blank" rel="noopener" href="' + wa(msg) + '">Confirmar con un asesor</a>';
     }
     var bh = '<div class="tl__rh"><span>Tu muñeca</span><span>Pulsera cómoda</span></div>';
     for (var m = 13; m <= 19; m++) bh += '<button type="button" class="tl__row" data-w="' + m + '"><span class="tl__sz"><b>' + m + ' cm</b></span><span>' + fm(m + 2, 1) + ' cm</span></button>';

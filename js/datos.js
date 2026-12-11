@@ -8,11 +8,12 @@ var CONFIG = {
   whatsapp: '570000000000',
   anuncios: ['Asesoría personalizada por WhatsApp', 'Oro y Esmeraldas Seleccionados', 'Piezas hechas a mano'],
   frases: ['Joyería en oro y esmeraldas', 'Hecho a mano', 'Asesoría por WhatsApp'],
-  mensajes: {
-    joya: 'Hola {marca} ✨ Me interesa la pieza *{nombre}* (ref. {ref}).\n¿Me pueden dar más detalles? Precio, tallas o medidas y disponibilidad. ¡Gracias!',
-    general: 'Hola {marca} ✨ Quisiera más información sobre sus joyas.',
-    sizes: 'Hola {marca}, ¿me ayudan a saber mi talla de anillo?',
-    care: 'Hola {marca}, quisiera información sobre la garantía y el cuidado de las joyas.'
+  horario: '',   /* Ej.: 'Lun a Sáb · 9:00 a. m. a 6:00 p. m.' (si lo dejas vacío no se muestra) */
+  mensajes: {   /* {saludo} = Buenos días / tardes / noches según la hora */
+    joya: '{saludo}, {marca}.\nMe interesa la siguiente pieza:\n\n*{nombre}*\nReferencia: {ref}\n\n¿Podrían confirmarme precio, medidas y disponibilidad? Gracias de antemano.',
+    general: '{saludo}, {marca}.\nQuisiera recibir asesoría sobre sus joyas. Gracias.',
+    sizes: '{saludo}, {marca}.\nQuisiera orientación para elegir la talla correcta. Gracias.',
+    care: '{saludo}, {marca}.\nQuisiera conocer la garantía y los cuidados de sus joyas. Gracias.'
   }
 };
 

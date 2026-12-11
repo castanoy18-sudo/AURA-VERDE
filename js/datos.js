@@ -6,6 +6,7 @@
 var CONFIG = {
   marca: 'Aura Verde',
   whatsapp: '570000000000',
+  sitio: '',     /* Dirección pública de la página, ej. 'https://tuusuario.github.io/tu-repo/'. Se usa al copiar el enlace de una joya. */
   anuncios: ['Asesoría personalizada por WhatsApp', 'Oro y Esmeraldas Seleccionados', 'Piezas hechas a mano'],
   frases: ['Joyería en oro y esmeraldas', 'Hecho a mano', 'Asesoría por WhatsApp'],
   horario: '',   /* Ej.: 'Lun a Sáb · 9:00 a. m. a 6:00 p. m.' (si lo dejas vacío no se muestra) */

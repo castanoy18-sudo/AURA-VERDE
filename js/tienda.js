@@ -24,6 +24,12 @@
   function fill(t, j) {
     return t.replace(/\{saludo\}/g, saludo()).replace(/\{marca\}/g, CONFIG.marca).replace(/\{nombre\}/g, j ? j.nombre : '').replace(/\{ref\}/g, j ? j.ref : '');
   }
+  /* Dirección pública para compartir. Nunca usa rutas locales (file:///C:/...). */
+  function baseURL() {
+    var b = String(CONFIG.sitio || '').replace(/\s+/g, '').replace(/#.*$/, '');
+    if (b) return b;
+    return /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : '';
+  }
   function waLink(text) { return 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
   (function () {
     var n = String(CONFIG.whatsapp || '').replace(/\D/g, ''), t = '+' + n;
@@ -366,7 +372,7 @@
     if (j.ocasion && j.ocasion.length) extra['Ideal para'] = j.ocasion.join(' · ');
     var allSpecs = Object.assign({}, j.specs || {}, extra);
     $('#qv-specs').innerHTML = Object.keys(allSpecs).map(function (k) { return '<div><dt>' + esc(k) + '</dt><dd>' + esc(allSpecs[k]) + '</dd></div>'; }).join('');
-    var link = /^https?:/.test(location.protocol) ? '\n' + location.href.split('#')[0] + '#' + j.ref : '';
+    var link = baseURL() ? '\n' + baseURL() + '#' + j.ref : '';
     qvLink = link; buildSize(j);
     $('#qv-share').textContent = 'Copiar enlace de esta joya';
   }
@@ -481,7 +487,8 @@
     $$('.qv__img', qv).forEach(function (x, n) { x.classList.toggle('is-active', n === k); });
   });
   $('#qv-share').addEventListener('click', function () {
-    var url = location.href.split('#')[0] + '#' + JOYAS[current].ref;
+    var j = JOYAS[current], base = baseURL();
+    var url = base ? base + '#' + j.ref : j.nombre + ' (ref. ' + j.ref + ') · ' + CONFIG.marca;
     var btn = this;
     var ok = function () { btn.textContent = '¡Enlace copiado!'; };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { prompt('Copia este enlace:', url); });

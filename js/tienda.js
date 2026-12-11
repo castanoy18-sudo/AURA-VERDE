@@ -751,22 +751,41 @@
   (function () {
     var tilts = $$('[data-tilt]');
     if (reduce || !tilts.length) return;
-    var tk = false;
+    var tk = false, vh = window.innerHeight;
+    /* Mismo efecto de inclinación al hacer scroll, pero:
+       - solo se calcula cuando el bloque está cerca de la pantalla (IntersectionObserver)
+       - no se escribe el estilo si el valor no cambió
+       - al terminar (e = 1) se quita el transform/opacity y la capa: se ve igual, pero sin capa 3D gigante ni texto rasterizado en perspectiva */
+    var live = new Set();
     function upd() {
-      var vh = window.innerHeight;
-      tilts.forEach(function (el) {
+      tk = false;
+      live.forEach(function (el) {
         var r = el.getBoundingClientRect();
-        if (r.top > vh * 1.2 || r.bottom < -vh * .2) return;
         var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * .75)));
         var e = 1 - Math.pow(1 - p, 3);
-        el.style.transform = 'perspective(1400px) rotateX(' + ((1 - e) * 26).toFixed(2) + 'deg) translateY(' + ((1 - e) * 80).toFixed(1) + 'px) scale(' + (.86 + .14 * e).toFixed(3) + ')';
-        el.style.opacity = (.25 + .75 * e).toFixed(3);
+        var t, o;
+        if (e >= .995) { t = 'none'; o = ''; }
+        else {
+          t = 'perspective(1400px) rotateX(' + ((1 - e) * 26).toFixed(2) + 'deg) translateY(' + ((1 - e) * 80).toFixed(1) + 'px) scale(' + (.86 + .14 * e).toFixed(3) + ')';
+          o = (.25 + .75 * e).toFixed(3);
+        }
+        if (el.__t === t) return;
+        el.__t = t;
+        el.style.transform = t; el.style.opacity = o;
+        el.style.willChange = t === 'none' ? 'auto' : 'transform, opacity';
       });
-      tk = false;
     }
-    window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true });
-    window.addEventListener('resize', upd);
-    upd();
+    function req() { if (!tk && live.size) { tk = true; requestAnimationFrame(upd); } }
+    if ('IntersectionObserver' in window) {
+      var tio = new IntersectionObserver(function (en) {
+        en.forEach(function (x) { if (x.isIntersecting) live.add(x.target); else live.delete(x.target); });
+        req();
+      }, { rootMargin: '20% 0px 20% 0px' });
+      tilts.forEach(function (el) { tio.observe(el); });
+    } else tilts.forEach(function (el) { live.add(el); });
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', function () { vh = window.innerHeight; req(); });
+    req();
   })();
 
   (function () {

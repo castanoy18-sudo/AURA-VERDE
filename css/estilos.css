@@ -1518,3 +1518,71 @@ body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock
   .chain3d__head .h-lg{font-size:clamp(40px,4.4vw,64px)}
 }
 @media (min-width:1200px){.hdr__nav{font-size:14px!important;letter-spacing:.1em!important}}
+
+/* ===== Puntos de inspección más notorios ===== */
+.cv__pt{width:60px;height:60px;margin:-30px 0 0 -30px;cursor:pointer;z-index:2}
+.cv__pt:hover,.cv__pt.is-on,.cv__pt:focus-visible{z-index:6}
+.cv__pt i{width:26px;height:26px;border:2px solid #fff6dc;background:radial-gradient(circle at 35% 30%,#fff1c4,#E2C27A 55%,#C9A24B);box-shadow:0 0 0 4px rgba(201,162,75,.3),0 0 20px 5px rgba(226,194,122,.8),0 2px 8px rgba(0,0,0,.55);transition:transform .25s var(--ease)}
+.cv__pt i::before{content:"+";position:absolute;inset:0;display:grid;place-items:center;font:600 20px/1 var(--sans);color:#0A0A0A;transform:translateY(-1px);transition:transform .3s var(--ease)}
+.cv__pt i::after{inset:-2px;border:2px solid var(--gold-2);animation:cvPulse2 1.8s ease-out infinite}
+@keyframes cvPulse2{0%{transform:scale(1);opacity:.95}100%{transform:scale(2.6);opacity:0}}
+.cv__pt:hover i,.cv__pt:focus-visible i{transform:scale(1.2)}
+.cv__pt.is-on i{transform:scale(1.2)}
+.cv__pt.is-on i::before{transform:rotate(45deg)}
+.cv__pt:hover .cv__lb{opacity:1;transform:translate(0,-50%)}
+.cv__pt.is-left:hover .cv__lb{transform:translate(0,-50%)}
+.cv__pt.is-below:hover .cv__lb,.cv__pt.is-above:hover .cv__lb{transform:translate(-50%,0)}
+.cv__lb b{font-size:clamp(20px,2.2vw,28px);color:#fff}
+.cv__lb em{font-size:15px;line-height:1.5;color:#F2EDE4}
+@media (prefers-reduced-motion:reduce){.cv__pt i::after{animation:none}}
+@media (max-width:760px){.cv__pt i{width:24px;height:24px}.cv__lb em{font-size:13px}}
+
+/* Cursor: visible al pasar; se oculta solo mientras se mantiene presionado para girar */
+.cv canvas{cursor:default}
+.cv canvas:active{cursor:none}
+.cv__pt{cursor:pointer}
+
+/* ===== PC: texto a la izquierda, collar grande a la derecha ===== */
+@media (min-width:981px){
+  .chain3d .wrap{display:grid;grid-template-columns:minmax(320px,.72fr) minmax(0,1.5fr);gap:clamp(32px,4vw,72px);align-items:center}
+  .chain3d__head{max-width:none;margin-bottom:0;gap:24px}
+  .chain3d__head .h-lg{font-size:clamp(46px,4.8vw,76px);line-height:1.02}
+  .chain3d__head .lead{font-size:20px;line-height:1.6;max-width:28ch}
+  .cv-grid{min-width:0}
+  .cv{width:100%;margin:0;height:min(84svh,820px);min-height:560px}
+  .cv canvas{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 94%,transparent 100%)}
+  .cv__ctrl{bottom:18px}
+  .cv__btn,.cv__seg button{font-size:15px}
+  .cv__hint{bottom:70px}
+}
+
+/* ===== Arreglo encabezado: menú no pisa el logo + barra opaca ===== */
+@media (min-width:1361px){
+  .hdr__in.wrap{max-width:1640px;padding-inline:clamp(24px,3vw,56px)}
+  .hdr__in{gap:16px}
+  .hdr__nav{gap:22px;font-size:13px!important;letter-spacing:.08em!important}
+  .hdr__nav>li>a{white-space:nowrap}
+}
+@media (min-width:1600px){.hdr__nav{gap:28px;font-size:14px!important;letter-spacing:.1em!important}}
+.hdr.is-solid .hdr__bar,.hdr:not(.hdr--over) .hdr__bar{background:#06100b}
+.lp .hdr.is-solid .hdr__bar,.lp .hdr:not(.hdr--over) .hdr__bar{background:#06100b}
+
+/* ===== OPTIMIZACIÓN EXTRA (mismo aspecto, menos carga) ===== */
+/* la barra ya es opaca: el blur de fondo no se ve y se recalculaba en cada frame de scroll */
+.hdr.is-solid .hdr__bar,.hdr:not(.hdr--over) .hdr__bar{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* pestaña en segundo plano: animaciones en pausa */
+.tab-off *,.tab-off *::before,.tab-off *::after{animation-play-state:paused!important}
+/* capas propias: los brillos/desplazamientos no repintan el resto */
+.h3d__bg i,.mq__track,.ann__track{will-change:transform}
+.h3d__bg i{will-change:transform,scale,translate}
+.hdr.is-hidden .hdr__name,.hdr.is-hidden .hdr__wa::before{animation-play-state:paused}
+
+/* ===== Cómo pedir + Por qué comprar: menos capas, mismas animaciones ===== */
+/* la capa 3D solo existe mientras se inclina (la gestiona el JS); antes eran capas gigantes permanentes */
+[data-tilt]{will-change:auto}
+/* tarjetas: cada una se repinta aparte, el hover/aparición no toca el resto de la sección */
+.step,.stat{contain:layout style}
+/* fondos decorativos estáticos: capa propia, no se repintan al hacer scroll */
+#como-pedir::before,.brocado::before{will-change:transform;transform:translateZ(0)}
+/* adorno SVG (tallos y hojas): solo trabaja mientras aparece */
+.orn-title:not(.is-in) .orn__gem{animation:none}

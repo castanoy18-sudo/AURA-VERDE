@@ -194,8 +194,11 @@
   if ('IntersectionObserver' in window) {
     var offIO = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.classList.toggle('is-off', !x.isIntersecting); }); }, { rootMargin: '120px 0px' });
     /* todo lo que tiene animación infinita se pausa cuando sale de pantalla (mismo look, 0 CPU fuera de vista) */
-    $$('.orn-title, .mq, .brandsec, .chain3d, .tl, .brocado').forEach(function (el) { offIO.observe(el); });
+    $$('.orn-title, .mq, .brandsec, .chain3d, .tl, .brocado, .h3d, .section, .cf-sec, #detalle').forEach(function (el) { offIO.observe(el); });
   }
+
+  /* pestaña en segundo plano: todas las animaciones en pausa (0 CPU/GPU) */
+  document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('tab-off', document.hidden); });
 
   var wa = $('.wa');
   if (wa) {

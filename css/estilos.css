@@ -1251,3 +1251,73 @@ body.low-power .hdr {
 body.low-power {
   scroll-behavior: auto;
 }
+
+
+/* ===== OPTIMIZACIÓN DEL HERO (mismas animaciones, menos carga) =====
+   - Panel inactivo: capa oscura con opacity (compositor) en vez de filter:brightness (re-renderiza la capa 3D).
+   - Paneles inactivos: sus brillos/aros/texto dorado se pausan (no se ven, solo gastaban CPU).
+   - Sin backdrop-filter sobre la escena animada (se recalculaba en cada frame).
+   - Equipos débiles (html.lp): sin reflejo, sombra más ligera. */
+.h3d .h3d__panel{filter:none;transition:border-color 1.2s}
+.h3d .h3d__panel::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;background:#000;opacity:.45;transition:opacity .7s var(--ease)}
+.h3d .h3d__panel.is-active::after{opacity:0}
+.h3d__panel:not(.is-active) .h3d__art::before,
+.h3d__panel:not(.is-active) .h3d__art::after,
+.h3d__panel:not(.is-active) .h3d__h em{animation-play-state:paused}
+.h3d .pill,.h3d .hero__next,.h3d .btn--ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
+.h3d .pill,.h3d .hero__next{background:rgba(20,20,18,.78)}
+.lp .h3d__panel{-webkit-box-reflect:unset;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+/* Hero: sin tarjeta "Siguiente" y marco cuadrado de esquinas suaves (en vez de arco) */
+.h3d .hero__next{display:none!important}
+.h3d .h3d__art{border-radius:14px}
+@media (min-width:761px){.h3d .hero__count{position:absolute;left:50%;transform:translateX(-50%)}}
+/* ===== fin OPTIMIZACIÓN DEL HERO ===== */
+
+
+/* ===== OPTIMIZACIÓN GLOBAL (mismas animaciones, menos carga) =====
+   Misma idea que en el hero:
+   1) Nada de filter/backdrop-filter sobre elementos que se animan o se mueven:
+      se reemplaza por capas con opacity (compositor) o por fondos un poco más opacos.
+   2) Todo lo que tiene animación infinita se pausa cuando está fuera de pantalla (.is-off).
+   3) Equipos débiles (html.lp): sin reflejo, sin blur de reveal, sin backdrop-filter.
+   4) Secciones estáticas largas: content-visibility para no pintarlas hasta que se acercan. */
+
+/* -- Destacadas (carrusel): oscurecer con capa, no con filter:brightness -- */
+.cf__item::before{content:"";position:absolute;inset:0;z-index:6;background:#000;opacity:var(--dk,0);pointer-events:none;transition:opacity .9s var(--ease)}
+.cf__item,#cf .cf__item{transition:transform 1.1s cubic-bezier(.2,.75,.1,1),opacity .9s var(--ease),border-color .6s,box-shadow .9s var(--ease)}
+#cf .cf__item{transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s!important}
+#cf .cf__item.is-jump,.cf__item.is-jump{transition:none!important}
+/* halo: el degradado radial ya es suave, el blur(14px) animado era puro costo */
+.cf__halo{filter:none;height:130px;background:radial-gradient(50% 50% at 50% 50%,rgba(201,162,75,.30),rgba(201,162,75,.12) 45%,transparent 72%)}
+/* reflejo: solo en equipos potentes */
+.lp .cf__item{-webkit-box-reflect:none!important}
+
+/* -- backdrop-filter fuera de lo que se mueve / se repite -- */
+.stat,.pill,.pcard__cta,.pcard__fav,.tile__go,.cv__badge,.cv__btn,.cv__seg,.cv__pt i,.favbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pill{background:rgba(20,20,18,.78)}
+.pcard__cta{background:rgba(7,7,7,.88)}
+.pcard__fav{background:rgba(6,14,10,.72)}
+.tile__go{background:rgba(10,10,10,.5)}
+
+/* -- equipos débiles: cero backdrop-filter, cero blur en reveals -- */
+.lp .hdr.is-solid .hdr__bar,.lp .hdr:not(.hdr--over) .hdr__bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(7,7,7,.96)}
+.lp .qv__bg,.lp .drawer__bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lp .qv__bg{background:rgba(4,4,4,.9)}
+.lp .drawer__bg{background:rgba(0,0,0,.82)}
+.lp .btn--ghost{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lp [data-reveal="tilt"],.lp .orn__t,.lp .pcard.is-out{filter:none}
+.lp [data-reveal="brand"]{filter:drop-shadow(0 6px 22px rgba(0,0,0,.55))}
+.lp .cf__num.pop{animation-name:cfNumLp}
+@keyframes cfNumLp{from{opacity:0;transform:translate(-50%,-46%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%)}}
+.lp .cf__halo{animation-duration:8s}
+
+/* -- pausar animaciones infinitas fuera de pantalla -- */
+.is-off,.is-off *,.is-off::before,.is-off::after,.is-off *::before,.is-off *::after{animation-play-state:paused!important}
+.hdr.is-hidden .ann__track,.hdr.is-hidden .crown::after,.hdr.is-hidden .brand-logo::after,.hdr.is-hidden .hdr__wa::before{animation-play-state:paused}
+body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock .mq__track,body.qv-lock .brandsec *{animation-play-state:paused!important}
+
+/* -- secciones largas y estáticas: no se pintan hasta que se acercan -- */
+@supports (content-visibility:auto){
+  .ftr,#como-pedir,.brocado,#tallas{content-visibility:auto;contain-intrinsic-size:auto 720px}
+}
+/* ===== fin OPTIMIZACIÓN GLOBAL ===== */

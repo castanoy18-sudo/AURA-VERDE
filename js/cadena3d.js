@@ -290,6 +290,7 @@
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     gl.viewport(0, 0, W, H);
   }
+  var M16 = new Float32Array(16); /* matriz reutilizada: antes se creaba un Float32Array por eslabón y por frame (basura para el GC) */
   var visible = false, raf = 0, tPrev = 0, T = 0, prevYaw = HOME.yaw, prevPitch = HOME.pitch, energy = 0, G = null;
   var sw = { y: 0, vy: 0, x: 0, vx: 0 };
   var physics = !reduce;
@@ -334,7 +335,7 @@
     for (var n = 0; n < items.length; n++) {
       it = items[n];
       if (it.g !== last) { gl.bindBuffer(gl.ARRAY_BUFFER, it.g.p); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, it.g.n); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, it.g.i); last = it.g; }
-      gl.uniform1f(uSeed, it.s || 0); gl.uniformMatrix4fv(uM, false, new Float32Array(it.w)); gl.drawElements(gl.TRIANGLES, it.g.c, gl.UNSIGNED_SHORT, 0);
+      gl.uniform1f(uSeed, it.s || 0); M16.set(it.w); gl.uniformMatrix4fv(uM, false, M16); gl.drawElements(gl.TRIANGLES, it.g.c, gl.UNSIGNED_SHORT, 0);
     }
     var cw = root.clientWidth, ch = root.clientHeight;
     var c0w = vp[15], c0x = (vp[12] / c0w * 0.5 + 0.5) * cw, c0y = (1 - (vp[13] / c0w * 0.5 + 0.5)) * ch;
@@ -343,16 +344,21 @@
       var cx = vp[0] * x + vp[4] * y + vp[8] * z + vp[12], cy = vp[1] * x + vp[5] * y + vp[9] * z + vp[13], cw_ = vp[3] * x + vp[7] * y + vp[11] * z + vp[15];
       var sx = (cx / cw_ * 0.5 + 0.5) * cw, sy = (1 - (cy / cw_ * 0.5 + 0.5)) * ch;
       var dv = norm([eye[0] - x, eye[1] - y, eye[2] - z]), f = dot(dv, h.n), o = Math.max(0, Math.min(1, (f - 0.05) / 0.3));
-      var el = pts[j]; el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)'; el.style.opacity = o.toFixed(2); el.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+      var el = pts[j]; var tr = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)', op = o.toFixed(2), pe = o > 0.5 ? 'auto' : 'none';
+      if (el.__tr !== tr) { el.style.transform = tr; el.__tr = tr; }
+      if (el.__op !== op) { el.style.opacity = op; el.__op = op; }
+      if (el.__pe !== pe) { el.style.pointerEvents = pe; el.__pe = pe; }
       var ddx = c0x - sx, ddy = c0y - sy, horiz = Math.abs(ddx) >= Math.abs(ddy) * 0.6, lf = horiz && ddx < 0;
-      el.classList.toggle('is-left', lf); el.classList.toggle('is-below', !horiz && ddy > 0); el.classList.toggle('is-above', !horiz && ddy <= 0);
-      el.style.setProperty('--mw', Math.max(110, Math.min(240, horiz ? (lf ? sx : cw - sx) - 28 : 2 * Math.min(sx, cw - sx) - 16)) + 'px');
+      var ck = (lf ? 1 : 0) + (!horiz && ddy > 0 ? 2 : 0) + (!horiz && ddy <= 0 ? 4 : 0);
+      if (el.__ck !== ck) { el.classList.toggle('is-left', lf); el.classList.toggle('is-below', !horiz && ddy > 0); el.classList.toggle('is-above', !horiz && ddy <= 0); el.__ck = ck; }
+      var mw = Math.round(Math.max(110, Math.min(240, horiz ? (lf ? sx : cw - sx) - 28 : 2 * Math.min(sx, cw - sx) - 16))) + 'px';
+      if (el.__mw !== mw) { el.style.setProperty('--mw', mw); el.__mw = mw; }
     }
     if (!reduce && auto === false && !pcount() && performance.now() - lastTouch > 9000 && sel < 0) auto = true;
     raf = requestAnimationFrame(frameLoop);
   }
   function kick() { if (!raf && visible) raf = requestAnimationFrame(frameLoop); }
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) { resize(); kick(); } }, { threshold: 0.05 }).observe(root); else { visible = true; kick(); }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; root.classList.toggle('is-off', !visible); if (visible) { resize(); kick(); } }, { threshold: 0.05 }).observe(root); else { visible = true; kick(); }
   if ('ResizeObserver' in window) new ResizeObserver(function () { resize(); }).observe(root); else window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', kick);
   resize();

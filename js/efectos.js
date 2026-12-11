@@ -29,13 +29,18 @@
   var ann = $('.ann');
   if (ann) document.documentElement.style.setProperty('--ann', ann.offsetHeight + 'px');
   var lastY = 0;
+  var lastSolid = null, lastHidden = null, lastP = '';
   function onScrollHdr() {
     var y = window.scrollY;
     if (!hdr) return;
-    hdr.classList.toggle('is-solid', y > 40);
-    hdr.classList.toggle('is-hidden', y > 400 && y > lastY && !document.body.classList.contains('menu-open'));
+    /* primero se lee (scrollHeight) y luego se escribe: evita forzar layout en cada frame de scroll */
     var dh = document.documentElement.scrollHeight - window.innerHeight;
-    hdr.style.setProperty('--p', dh > 0 ? Math.min(1, Math.max(0, y / dh)).toFixed(4) : 0);
+    var solid = y > 40;
+    var hidden = y > 400 && y > lastY && !document.body.classList.contains('menu-open');
+    if (solid !== lastSolid) { hdr.classList.toggle('is-solid', solid); lastSolid = solid; }
+    if (hidden !== lastHidden) { hdr.classList.toggle('is-hidden', hidden); lastHidden = hidden; }
+    var p = dh > 0 ? Math.min(1, Math.max(0, y / dh)).toFixed(4) : '0';
+    if (p !== lastP) { hdr.style.setProperty('--p', p); lastP = p; }
     lastY = y;
   }
 
@@ -129,31 +134,55 @@
     show(0);
   });
 
+  /* brillo que sigue al cursor: una sola escritura por frame (antes: lectura de layout en cada evento) */
   $$('.tile').forEach(function (t) {
+    var px = 0, py = 0, pend = false;
     t.addEventListener('pointermove', function (e) {
-      var r = t.getBoundingClientRect();
-      t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      px = e.clientX; py = e.clientY;
+      if (pend) return; pend = true;
+      requestAnimationFrame(function () {
+        pend = false;
+        var r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', (px - r.left) + 'px');
+        t.style.setProperty('--my', (py - r.top) + 'px');
+      });
     });
   });
 
+  /* Parallax: solo se calculan los elementos que están cerca de la pantalla (IntersectionObserver),
+     y todas las lecturas de layout van juntas antes de las escrituras (sin layout thrashing). */
   var par = $$('[data-parallax], .split__media img');
   var sx = $$('[data-scroll-x]');
+  par.forEach(function (el) { el.__v = true; });
+  sx.forEach(function (el) { el.__v = true; });
+  if ('IntersectionObserver' in window) {
+    var fxIO = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { x.target.__fx.__v = x.isIntersecting; });
+      requestAnimationFrame(onScrollFx);
+    }, { rootMargin: '200px 0px' });
+    par.forEach(function (el) { var p = el.parentElement; p.__fx = el; fxIO.observe(p); });
+    sx.forEach(function (el) { el.__fx = el; fxIO.observe(el); });
+  }
+  var fxJobs = [];
   function onScrollFx() {
     if (reduce) return;
-    var vh = window.innerHeight;
-    par.forEach(function (el) {
-      var r = el.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      var p = (r.top + r.height / 2 - vh / 2) / vh;
-      el.style.transform = 'translate3d(0,' + (p * -8).toFixed(2) + '%,0)';
-    });    sx.forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) return;
+    var vh = window.innerHeight, n = 0, i, el, r;
+    fxJobs.length = 0;
+    for (i = 0; i < par.length; i++) {
+      el = par[i]; if (!el.__v) continue;
+      r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) continue;
+      fxJobs[n++] = [el, 'translate3d(0,' + (((r.top + r.height / 2 - vh / 2) / vh) * -8).toFixed(2) + '%,0)'];
+    }
+    for (i = 0; i < sx.length; i++) {
+      el = sx[i]; if (!el.__v) continue;
+      r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue;
       var speed = parseFloat(el.getAttribute('data-scroll-x')) || 1;
       var p = (vh - r.top) / (vh + r.height);
-      el.style.transform = 'translate3d(' + ((p - 0.5) * -30 * speed).toFixed(2) + 'vw,0,0)';
-    });
+      fxJobs[n++] = [el, 'translate3d(' + ((p - 0.5) * -30 * speed).toFixed(2) + 'vw,0,0)'];
+    }
+    for (i = 0; i < n; i++) fxJobs[i][0].style.transform = fxJobs[i][1];
   }
   var ticking = false;
   window.addEventListener('scroll', function () {
@@ -164,7 +193,8 @@
 
   if ('IntersectionObserver' in window) {
     var offIO = new IntersectionObserver(function (en) { en.forEach(function (x) { x.target.classList.toggle('is-off', !x.isIntersecting); }); }, { rootMargin: '120px 0px' });
-    $$('.orn-title').forEach(function (el) { offIO.observe(el); });
+    /* todo lo que tiene animación infinita se pausa cuando sale de pantalla (mismo look, 0 CPU fuera de vista) */
+    $$('.orn-title, .mq, .brandsec, .chain3d, .tl, .brocado').forEach(function (el) { offIO.observe(el); });
   }
 
   var wa = $('.wa');

@@ -338,18 +338,35 @@
     });
     setTimeout(function () { dst.style.visibility = ''; g.style.opacity = '0'; g.style.transition = 'opacity .3s'; setTimeout(function () { g.remove(); }, 320); done(); }, 780);
   }
+  /* Bloqueo de scroll real (iOS/Android): el body se fija en su posición y al cerrar se restaura el scroll */
+  var lockY = 0;
+  function lockScroll() {
+    if (document.body.classList.contains('qv-lock')) return;
+    lockY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    document.body.style.top = (-lockY) + 'px';
+    document.body.classList.add('qv-lock');
+  }
+  function unlockScroll() {
+    if (!document.body.classList.contains('qv-lock')) return;
+    var de = document.documentElement, sb = de.style.scrollBehavior;
+    document.body.classList.remove('qv-lock');
+    document.body.style.top = '';
+    de.style.scrollBehavior = 'auto';
+    window.scrollTo(0, lockY);
+    de.style.scrollBehavior = sb;
+  }
   function openQV(i, card) {
     current = i; lastCard = card || null;
     fillQV(JOYAS[i]);
     qv.classList.add('is-open'); qv.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('qv-lock');
+    lockScroll();
     setHash('#' + JOYAS[i].ref);
     if (window.innerWidth > 860) flyFrom(card, function () {});
     setTimeout(function () { $('.qv__close').focus({ preventScroll: true }); }, 60);
   }
   function closeQV() {
     qv.classList.remove('is-open'); qv.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('qv-lock');
+    unlockScroll();
     setHash(location.pathname + location.search);
     try { if (lastCard) (lastCard.querySelector('.pcard__open') || lastCard).focus({ preventScroll: true }); } catch (e) {}
   }
@@ -363,6 +380,36 @@
     setTimeout(function () { fillQV(nx); body.style.opacity = '1'; setHash('#' + nx.ref); }, 250);
   }
   $$('[data-qv-close]').forEach(function (b) { b.addEventListener('click', closeQV); });
+  /* Móvil: deslizar hacia abajo cierra la ficha (solo si el contenido está arriba del todo) */
+  (function () {
+    var panel = $('.qv__panel'); if (!panel) return;
+    var y0 = null, dy = 0, drag = false, t0 = 0;
+    function mobile() { return window.innerWidth <= 860; }
+    panel.addEventListener('touchstart', function (e) {
+      if (!mobile() || e.touches.length !== 1) { y0 = null; return; }
+      y0 = e.touches[0].clientY; dy = 0; drag = false; t0 = Date.now();
+    }, { passive: true });
+    panel.addEventListener('touchmove', function (e) {
+      if (y0 === null || !mobile()) return;
+      var d = e.touches[0].clientY - y0;
+      if (!drag) {
+        if (d > 8 && panel.scrollTop <= 0) { drag = true; panel.style.transition = 'none'; } else return;
+      }
+      dy = Math.max(0, d);
+      panel.style.transform = 'translateY(' + dy + 'px)';
+      if (e.cancelable) e.preventDefault();
+    }, { passive: false });
+    function end() {
+      if (y0 === null) return;
+      var was = drag, d = dy, v = d / Math.max(1, Date.now() - t0);
+      y0 = null; drag = false; dy = 0;
+      if (!was) return;
+      panel.style.transition = ''; panel.style.transform = '';
+      if (d > 110 || (d > 40 && v > 0.5)) closeQV();
+    }
+    panel.addEventListener('touchend', end);
+    panel.addEventListener('touchcancel', end);
+  })();
   $('#qv-prev').addEventListener('click', function () { step(-1); });
   $('#qv-next').addEventListener('click', function () { step(1); });
   qv.addEventListener('keydown', function (e) {
@@ -637,7 +684,7 @@
 
   (function () {
     var sp = $('#sp'); if (!sp) return;
-    function u() { var h = document.documentElement, m = h.scrollHeight - h.clientHeight; sp.style.transform = 'scaleX(' + (m > 0 ? h.scrollTop / m : 0) + ')'; }
+    function u() { if (document.body.classList.contains('qv-lock')) return; var h = document.documentElement, m = h.scrollHeight - h.clientHeight; sp.style.transform = 'scaleX(' + (m > 0 ? h.scrollTop / m : 0) + ')'; }
     var tkp = false;
     function req() { if (tkp) return; tkp = true; requestAnimationFrame(function () { tkp = false; u(); }); }
     window.addEventListener('scroll', req, { passive: true }); window.addEventListener('resize', req); u();

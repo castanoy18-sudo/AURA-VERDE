@@ -354,6 +354,9 @@ body.is-leaving .pt__line{transform:scaleX(1);transition-delay:.2s}
   .qv__body{max-height:none;overflow:visible}
 }
 body.qv-lock{overflow:hidden}
+@media (max-width:860px),(pointer:coarse){body.qv-lock{position:fixed;left:0;right:0;width:100%}}
+.qv__panel{overscroll-behavior:contain}
+.qv__bg{touch-action:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:13px;letter-spacing:.04em;color:var(--muted);background:none;cursor:pointer;transition:all .35s var(--ease)}
 .chip:hover{border-color:var(--gold);color:var(--text)}

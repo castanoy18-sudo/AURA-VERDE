@@ -32,7 +32,7 @@
   var lastSolid = null, lastHidden = null, lastP = '';
   function onScrollHdr() {
     var y = window.scrollY;
-    if (!hdr) return;
+    if (!hdr || document.body.classList.contains('qv-lock')) return; /* con la ficha abierta el scroll está fijado */
     /* primero se lee (scrollHeight) y luego se escribe: evita forzar layout en cada frame de scroll */
     var dh = document.documentElement.scrollHeight - window.innerHeight;
     var solid = y > 40;

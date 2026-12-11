@@ -1477,3 +1477,44 @@ body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock
   .pcard:hover .pcard__media img + img{opacity:0}
   .pcard:hover .pcard__media img:first-child{transform:none}
 }
+
+/* ===== AJUSTES: llamador "Tócala antes de tenerla" + legibilidad ===== */
+.eyebrow--wow{
+  gap:12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+  color:var(--gold-2);font-size:15px;font-weight:500;letter-spacing:.24em;
+  text-shadow:0 0 16px rgba(226,194,122,.35);
+  align-self:flex-start;
+}
+.eyebrow--wow::before{display:none}
+.eyebrow--wow i{font-style:normal;font-size:17px;color:var(--gold);animation:wowSpark 2.4s ease-in-out infinite}
+@keyframes wowSpark{0%,100%{opacity:.55;transform:scale(.9) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.eyebrow--wow i{animation:none}}
+@media (max-width:760px){.eyebrow--wow{font-size:12px;letter-spacing:.16em}}
+
+/* Textos más grandes y claros en computadora */
+@media (min-width:981px){
+  body{font-size:17px}
+  .lead{font-size:18px;color:#E6E0D4}
+  .eyebrow{font-size:14px;letter-spacing:.3em;font-weight:500}
+  .btn{font-size:14px;letter-spacing:.14em}
+  .link-u,.cats__tab,.favbar__l,.sort select,.search input{font-size:14px}
+  .ann{font-size:13px!important;letter-spacing:.2em}
+  .ann__item::after{font-size:11px!important}
+  .hdr__tag{font-size:11px!important}
+  .hdr__wa,.cart-count{font-size:13px}
+  .hero__next small,.tile__meta,.pcard__type,.cat2 .pcard__type,.pcard__ref,.pcard__badge,.cat2 .pcard__badge,
+  .qv__cat,.qv__ref,.qv__price small,.specs dt,.cf__cat,.cx__sub,.vermas__n,.occ__l,
+  .brandsec__eyebrow,.drawer__label,.drawer__meta,.dn__n,.ftr h4{font-size:13px!important;letter-spacing:.18em}
+  .pcard__quick .btn{font-size:13px}
+  .chip .n,#cat2 .chip .n,.favbtn b{font-size:13px}
+  .tl__big small,.tl__rule u,.tl__chip,.tl__rh,.tl__tri small,.qv__szh,#tallas .tl__chip,#tallas .tl__segb{font-size:13px}
+  .cx__cap small{font-size:12px}
+  .cv__badge,.cv-info__label,.cv-card__spec dt{font-size:13px;letter-spacing:.2em}
+  .cv__hint{font-size:14px;letter-spacing:.1em}
+  .cv__btn,.cv__seg button{font-size:14px;letter-spacing:.14em;color:var(--text)}
+  .cv__btn.is-on{color:var(--gold-2)}
+  .h3d .pill{font-size:14px}
+  .ftr,.ftr a,.ftr p{font-size:15px}
+  .chain3d__head .h-lg{font-size:clamp(40px,4.4vw,64px)}
+}
+@media (min-width:1200px){.hdr__nav{font-size:14px!important;letter-spacing:.1em!important}}

@@ -1,23 +1,8 @@
-/* =====================================================
-   edición de la tienda
-   1. datos: WhatsApp y mensajes
-   2. categorías
-   3. joyas por sección: fotos, nombres y precios
-   ===================================================== */
+/* Edita aquí: WhatsApp, categorías y joyas.
+   Etiquetas válidas (tag): Nuevo, Agotado, Oferta, Últimas unidades, Más vendido,
+   Por encargo, Reservado, Edición limitada, o '' para ninguna. */
 
-/* etiquetas (copia y pega en tag: '...' de cada joya, o '' para ninguna)
-   'Nuevo'
-   'Agotado'
-   'Oferta'
-   'Últimas unidades'
-   'Más vendido'
-   'Por encargo'
-   'Reservado'
-   'Edición limitada'
-   Escríbelas igual, con mayúscula y tilde. */
-
-/* 1. datos
-   whatsapp: indicativo + número, sin + ni espacios (ej. 573001234567) */
+/* WhatsApp: indicativo + número, sin + ni espacios (ej. 573001234567) */
 var CONFIG = {
   marca: 'Aura Verde',
   whatsapp: '570000000000',
@@ -31,7 +16,7 @@ var CONFIG = {
   }
 };
 
-/* 2. categorías */
+/* Categorías */
 var CATEGORIAS = [
   { grupo: 'Tipo de joya', nombre: 'Anillos',       sub: 'Alianzas y solitarios',     campo: 'cat', valor: 'Anillos',  arte: 'ring' },
   { grupo: 'Tipo de joya', nombre: 'Collares',      sub: 'Cadenas y gargantillas',    campo: 'cat', valor: 'Collares', arte: 'necklace' },
@@ -40,22 +25,11 @@ var CATEGORIAS = [
   { grupo: 'Tipo de joya', nombre: 'Dijes',         sub: 'Medallas y colgantes',        campo: 'cat', valor: 'Dijes',    arte: 'pendant' }
 ];
 
-/* 3. joyas, separadas por sección
-
-   foto: la imagen se enlaza sola con el nombre de la joya. Si el nombre es
-   'Anillo esmeralda', guarda la imagen en la carpeta "fotos" como
-   "Anillo esmeralda.jpg" (también sirve png, jpeg o webp). Si cambias el
-   nombre de la joya, cambia el nombre del archivo igual.
-   Para una foto con otro nombre, o para varias fotos, agrega al bloque de la
-   joya: fotos: ['nombre-1', 'nombre-2'] (sin extensión).
-
-   nueva joya: copia un bloque de la misma sección, pégalo al final de la
-   lista (antes del cierre ]; ) y sepáralo con coma.
-
-   precio: '$ 250.000'  ('' = precio a consultar)
-   tag: 'Nuevo', 'Agotado', 'Oferta', 'Últimas unidades', 'Más vendido',
-        'Por encargo', 'Reservado', 'Edición limitada' o '' para ninguna */
-
+/* Joyas
+   Foto: guarda la imagen en fotos/ con el mismo nombre de la joya (ej. fotos/Joya 1.jpg;
+   sirve jpg, png, jpeg o webp). Para otro nombre o varias fotos: fotos: ['a', 'b'] (sin extensión).
+   Nueva joya: copia un bloque, pégalo al final de su lista y sepáralo con coma.
+   precio: '' = precio a consultar. */
 
 /* ---------- anillos ---------- */
 var anillos = [
@@ -121,7 +95,7 @@ var dijes = [
 ];
 
 
-/* unión de secciones (si agregas una sección nueva, inclúyela aquí) */
+/* Si agregas una sección nueva, inclúyela aquí */
 var JOYAS = [];
 [
   ['Anillos',   'ring',     anillos],
@@ -133,7 +107,7 @@ var JOYAS = [];
   s[2].forEach(function (j) { j.cat = s[0]; j.arte = s[1]; JOYAS.push(j); });
 });
 
-/* rutas de las fotos: sin fotos definidas se usa fotos/<nombre de la joya>.jpg */
+/* Sin fotos definidas se usa fotos/<nombre>.jpg */
 JOYAS.forEach(function (j) {
   j.fotos = (j.fotos || []).map(function (f) {
     if (!/^(fotos\/|https?:|data:)/i.test(f)) f = 'fotos/' + f;
@@ -143,7 +117,7 @@ JOYAS.forEach(function (j) {
   if (!j.fotos.length) j.fotos = ['fotos/' + j.nombre + '.jpg'];
 });
 
-/* Si no es .jpg, prueba otras extensiones. Si no hay foto, muestra el laurel. */
+/* Prueba otras extensiones; si no hay foto, muestra el laurel */
 document.addEventListener('error', function (e) {
   var img = e.target;
   if (img.tagName !== 'IMG') return;

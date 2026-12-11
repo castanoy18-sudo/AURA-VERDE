@@ -1,0 +1,4 @@
+Guarda aquí las fotos de las joyas.
+Cada foto lleva el mismo nombre de la joya en js/datos.js.
+Ejemplo: nombre: 'Anillo esmeralda'  ->  fotos/Anillo esmeralda.jpg
+(también sirve png, jpeg o webp). Si cambias el nombre de la joya, cambia el de la foto.

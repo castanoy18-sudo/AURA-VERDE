@@ -9,6 +9,7 @@ var CONFIG = {
   sitio: '',     /* Dirección pública de la página, ej. 'https://tuusuario.github.io/tu-repo/'. Se usa al copiar el enlace de una joya. */
   anuncios: ['Asesoría personalizada por WhatsApp', 'Oro y Esmeraldas Seleccionados', 'Piezas hechas a mano'],
   frases: ['Joyería en oro y esmeraldas', 'Hecho a mano', 'Asesoría por WhatsApp'],
+  asesorApi: '', /* Opcional: URL de tu servidor de IA (ver extras/worker-asesor.js). Vacío = el asesor usa solo los datos de la página. */
   horario: '',   /* Ej.: 'Lun a Sáb · 9:00 a. m. a 6:00 p. m.' (si lo dejas vacío no se muestra) */
   mensajes: {   /* {saludo} = Buenos días / tardes / noches según la hora */
     joya: '{saludo}, {marca}.\nMe interesa la siguiente pieza:\n\n*{nombre}*\nReferencia: {ref}\n\n¿Podrían confirmarme precio, medidas y disponibilidad? Gracias de antemano.',

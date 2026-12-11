@@ -29,6 +29,7 @@
   var ann = $('.ann');
   if (ann) document.documentElement.style.setProperty('--ann', ann.offsetHeight + 'px');
   var lastY = 0;
+  var prog = hdr && hdr.querySelector('.hdr__prog');
   var lastSolid = null, lastHidden = null, lastP = '';
   function onScrollHdr() {
     var y = window.scrollY;
@@ -40,7 +41,8 @@
     if (solid !== lastSolid) { hdr.classList.toggle('is-solid', solid); lastSolid = solid; }
     if (hidden !== lastHidden) { hdr.classList.toggle('is-hidden', hidden); lastHidden = hidden; }
     var p = dh > 0 ? Math.min(1, Math.max(0, y / dh)).toFixed(4) : '0';
-    if (p !== lastP) { hdr.style.setProperty('--p', p); lastP = p; }
+    /* se escribe directo en la barra (no en el header): así no se recalcula el estilo del logo/laureles en cada scroll */
+    if (p !== lastP) { if (prog) prog.style.transform = 'scaleX(' + p + ')'; lastP = p; }
     lastY = y;
   }
 

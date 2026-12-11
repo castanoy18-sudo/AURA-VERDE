@@ -440,6 +440,7 @@
 </footer>
 
 <div class="wa">
+  <button class="aa__fab" id="aa-fab" type="button" aria-label="Abrir asesor virtual" aria-expanded="false" aria-controls="aa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" opacity=".75"/></svg></button>
   <a class="wa__btn" data-wa="general" target="_blank" rel="noopener" href="#" aria-label="Escribir a un asesor por WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg></a>
 </div>
 
@@ -500,6 +501,22 @@
   } else {
     load3D();
   }
+})();
+</script>
+<script>
+(function () {
+  var fab = document.getElementById('aa-fab'); if (!fab) return;
+  var loading = false, V = '1797900100';
+  function load(cb) {
+    if (window.AuraAsesor) return cb();
+    if (loading) return; loading = true;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/asesor.css?v=' + V; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = 'js/asesor.js?v=' + V; s.onload = cb; document.body.appendChild(s);
+  }
+  fab.addEventListener('click', function () { load(function () { window.AuraAsesor.toggle(); }); });
+  /* precarga en reposo para que abra al instante */
+  var idle = window.requestIdleCallback || function (f) { setTimeout(f, 4000); };
+  idle(function () { load(function () { loading = false; }); }, { timeout: 8000 });
 })();
 </script>
 </body>

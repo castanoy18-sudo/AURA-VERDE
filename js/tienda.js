@@ -180,12 +180,20 @@
     });
   }, { threshold: 0.06, rootMargin: '0px 0px -3% 0px' }) : null;
 
+  /* Móvil: se muestran pocas joyas y el botón "Ver más" abre las siguientes */
+  var PAGE = 8, shown = PAGE;
+  var mqCat = window.matchMedia('(max-width:720px)');
+  var vermas = $('#vermas'), vermasBtn = $('#vermas-btn'), vermasN = $('#vermas-n');
+
   function renderGrid(animateOut) {
     visibles = sortList(JOYAS.filter(function (j) { return passes(j, false); }));
+    if (animateOut) shown = PAGE;
     var draw = function () {
       grid.className = 'pgrid' + (state.view === 'large' ? ' pgrid--large' : '');
+      var lista = mqCat.matches ? visibles.slice(0, shown) : visibles;
+      updateVermas();
       grid.innerHTML = visibles.length
-        ? visibles.map(function (j) { return cardHTML(j, JOYAS.indexOf(j)); }).join('')
+        ? lista.map(function (j) { return cardHTML(j, JOYAS.indexOf(j)); }).join('')
         : '<div class="cat-empty"><span class="cat-empty__em" aria-hidden="true"></span><p class="h-md">' + (state.fav && !favs.length ? 'Aún no tienes favoritas.' : 'No encontramos esa pieza.') + '</p>' +
           '<p>' + (state.fav && !favs.length ? 'Toca el corazón de las joyas que te gusten y las guardamos aquí.' : 'Prueba con otra categoría o escríbenos y la buscamos o la diseñamos para ti.') + '</p>' +
           '<div class="cat-empty__a"><button class="btn btn--ghost" type="button" data-clear="all">Limpiar filtros</button><a class="btn btn--gold" data-wa="general" target="_blank" rel="noopener" href="' + waLink(fill(CONFIG.mensajes.general)) + '">Escribir por WhatsApp</a></div></div>';
@@ -199,6 +207,24 @@
     draw();
     renderChips();
   }
+
+  function updateVermas() {
+    var resto = visibles.length - Math.min(shown, visibles.length);
+    if (vermas) vermas.hidden = !mqCat.matches || resto <= 0;
+    if (vermasN) vermasN.textContent = resto > 0 ? '(' + Math.min(PAGE, resto) + ' de ' + resto + ' restantes)' : '';
+  }
+  if (vermasBtn) vermasBtn.addEventListener('click', function () {
+    var ya = grid.querySelectorAll('.pcard').length;
+    shown += PAGE;
+    grid.insertAdjacentHTML('beforeend', visibles.slice(ya, shown).map(function (j) { return cardHTML(j, JOYAS.indexOf(j)); }).join(''));
+    $$('.pcard', grid).forEach(function (c, k) {
+      if (k < ya) return;
+      c.setAttribute('data-n', k - ya);
+      if (revealIO && !reduce) revealIO.observe(c); else c.classList.remove('is-out');
+    });
+    updateVermas();
+  });
+  (mqCat.addEventListener ? mqCat.addEventListener('change', function () { shown = PAGE; renderGrid(false); }) : mqCat.addListener(function () { shown = PAGE; renderGrid(false); }));
 
   function setFilter(campo, valor, label) {
     if (campo === 'ocasion') { state.campo = null; state.valor = null; state.label = 'Todo'; state.occ = valor || null; }

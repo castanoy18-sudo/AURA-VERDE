@@ -1382,3 +1382,79 @@ body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock
   .cx__row:active .cx__go{background:var(--gold);border-color:var(--gold);color:#0A0A0A}
 }
 /* ===== fin CATEGORÍAS ===== */
+
+/* ===== ACORDEONES MÓVIL (tallas · cómo pedir · por qué comprar) + VER MÁS ===== */
+.acc__chev{width:18px;height:18px;flex:none;display:none;transition:transform .35s var(--ease)}
+.acc__btn{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:default;-webkit-tap-highlight-color:transparent}
+.vermas{display:flex;justify-content:center;margin-top:22px}
+.vermas[hidden]{display:none}
+.vermas .btn{gap:10px}
+.vermas__n{font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.vermas .acc__chev{display:block}
+@media (max-width:760px){
+  /* tabla de tallas */
+  .tl__chartw.acc{border:1px solid var(--line-2);border-radius:var(--radius);padding:0 16px}
+  .tl__chartw.acc .tl__chead{margin:0;min-height:56px}
+  .tl__chartw.acc .acc__btn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;cursor:pointer}
+  .tl__chartw.acc .acc__chev{display:block;color:var(--gold-2)}
+  .tl__chartw.acc .tl__h{flex:1}
+  .tl__chartw.acc .tl__chip{display:none;margin-left:8px}
+  .tl__chartw.acc.is-open .tl__chip{display:inline-flex;align-items:center}
+  .tl__chartw.acc.is-open .acc__chev{transform:rotate(180deg)}
+  .tl__chartw.acc .acc__body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+  .tl__chartw.acc .acc__body>*{overflow:hidden;min-height:0}
+  .tl__chartw.acc:not(.is-open) .acc__body>*{border-width:0;visibility:hidden}
+  .tl__chartw.acc.is-open .acc__body{grid-template-rows:1fr;padding-bottom:16px}
+  /* cómo pedir y por qué comprar */
+  .steps,.stats{grid-template-columns:1fr;gap:10px}
+  .step,.stat{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:14px 48px 14px 16px;gap:0}
+  .step{display:grid;grid-template-columns:52px 1fr;column-gap:14px;row-gap:0;align-items:center}
+  .step__n{grid-row:auto;grid-column:1}
+  .step__t{grid-column:2}
+  .step__d{grid-column:1 / -1}
+  .stat{display:grid;grid-template-columns:84px 1fr;column-gap:12px;align-items:center}
+  .stat__d{grid-column:1 / -1}
+  .step__d,.stat__d{display:block;max-height:0;opacity:0;margin-top:0;overflow:hidden;transition:max-height .4s var(--ease),opacity .3s,margin-top .3s}
+  .step.is-open .step__d,.stat.is-open .stat__d{max-height:220px;opacity:1;margin-top:12px}
+  .step>.acc__chev,.stat>.acc__chev{display:block;position:absolute;right:16px;top:26px;color:var(--gold-2)}
+  .stat>.acc__chev{top:20px}
+  .step.is-open>.acc__chev,.stat.is-open>.acc__chev{transform:rotate(180deg)}
+  .step.is-open,.stat.is-open{border-color:rgba(201,162,75,.55)}
+}
+/* ===== fin ACORDEONES ===== */
+
+/* ===== TALLAS: estilo plano y simple (sin cajas redondeadas ni píldoras) ===== */
+#tallas .tl__box{border:0;border-radius:0;padding:0;background:none}
+#tallas .tl__grid{gap:28px 56px}
+#tallas .tl__seg{display:flex;gap:24px;padding:0;border:0;border-radius:0;margin-bottom:16px}
+#tallas .tl__segb{min-height:40px;padding:0;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+#tallas .tl__segb[aria-pressed="true"]{background:none;color:var(--gold-2);border-bottom-color:var(--gold);font-weight:400}
+#tallas .tl__inp input{min-height:52px;padding:0 44px 0 0;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:none}
+#tallas .tl__inp input:focus{border-bottom-color:var(--gold)}
+#tallas .tl__inp em{right:0}
+#tallas .tl__res{margin-top:18px;padding:16px 0 0;border:0;border-top:1px solid var(--line-2);border-radius:0}
+#tallas .tl__chart{border:0;border-bottom:1px solid var(--line-2);border-radius:0}
+#tallas .tl__rh,#tallas .tl__row{padding:0 4px}
+#tallas .tl__row.is-hit::before{display:none}
+#tallas .tl__row.is-hit .tl__sz b{color:var(--gold)}
+#tallas .tl__chip{min-height:32px;padding:0;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:none;font-size:11px}
+#tallas .tl__chip[aria-pressed="true"]{border-bottom-color:var(--gold)}
+#tallas .tl__lens{gap:0}
+#tallas .tl__len{min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:none}
+#tallas .tl__len.is-on{background:none;border-bottom-color:var(--gold)}
+#tallas .tl__res .btn{border-radius:0}
+@media (max-width:760px){
+  #tallas .tl__chartw.acc{border:0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);border-radius:0;padding:0}
+  #tallas .tl__chartw.acc .tl__chead{min-height:52px}
+  #tallas .tl__chartw.acc .acc__btn{min-height:52px}
+  #tallas .tl__chartw.acc .acc__chev{color:var(--muted)}
+  #tallas .tl__chartw.acc.is-open .acc__body{padding-bottom:12px}
+}
+/* ===== fin TALLAS plano ===== */
+
+/* ===== CÓMO PEDIR: encabezado centrado en móvil ===== */
+@media (max-width:760px){
+  #como-pedir .sec-head{justify-content:center}
+  #como-pedir .sec-head__l{width:100%;align-items:center;text-align:center}
+  #como-pedir .orn-title--under{justify-content:center;width:100%}
+}

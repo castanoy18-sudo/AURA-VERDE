@@ -39,19 +39,37 @@
     return '<button class="cats__tab" type="button" role="tab" id="ct-' + i + '" aria-controls="cp-' + i + '" aria-selected="' + (i ? 'false' : 'true') + '">' + esc(g) + '</button>';
   }).join('');
   function countFor(c) { return JOYAS.filter(function (j) { return match(j, { campo: c.campo, valor: c.valor }); }).length; }
+  /* Categorías: índice editorial. Lista a la izquierda, vitrina a la derecha que cambia al pasar el cursor.
+     Foto opcional por categoría: en datos.js agrega foto: 'fotos/anillos.jpg' al bloque. */
+  var ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
   $('#cat-panels').innerHTML = grupos.map(function (g, i) {
-    var n = 0;
-    return '<div class="cats__panel bento' + (i ? '' : ' is-active') + '" role="tabpanel" id="cp-' + i + '" aria-labelledby="ct-' + i + '"' + (i ? ' hidden' : '') + ' data-stagger=".08">' +
-      CATEGORIAS.filter(function (c) { return c.grupo === g; }).map(function (c) {
-        n++;
-        var k = countFor(c);
-        return '<a class="tile" href="#catalogo" data-reveal="scale" data-campo="' + esc(c.campo) + '" data-valor="' + esc(c.valor) + '" data-label="' + esc(c.nombre) + '">' +
-          '<span class="tile__idx">' + (n < 10 ? '0' : '') + n + '</span>' +
-          '<div class="tile__media">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="" loading="lazy" decoding="async">' : '<div class="tile__art">' + art(c.arte) + '</div>') + '</div>' +
-          '<div class="tile__body"><div><span class="tile__name">' + esc(c.nombre) + '</span><span class="tile__meta">' + esc(c.sub) + ' · ' + k + (k === 1 ? ' pieza' : ' piezas') + '</span></div>' +
-          '<span class="tile__go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></span></div></a>';
-      }).join('') + '</div>';
+    var n = 0, rows = '', figs = '';
+    CATEGORIAS.filter(function (c) { return c.grupo === g; }).forEach(function (c) {
+      var k = countFor(c), num = (n + 1 < 10 ? '0' : '') + (n + 1), on = n === 0 ? ' is-on' : '';
+      rows += '<a class="cx__row' + on + '" href="#catalogo" data-reveal data-campo="' + esc(c.campo) + '" data-valor="' + esc(c.valor) + '" data-label="' + esc(c.nombre) + '" data-i="' + n + '">' +
+        '<span class="cx__idx">' + num + '</span>' +
+        '<span class="cx__main"><span class="cx__name">' + esc(c.nombre) + '</span><span class="cx__sub">' + esc(c.sub) + '</span></span>' +
+        '<span class="cx__count"><b>' + k + '</b>' + (k === 1 ? ' pieza' : ' piezas') + '</span>' +
+        '<span class="cx__go">' + ARROW + '</span></a>';
+      figs += '<div class="cx__fig' + on + '">' + (c.foto ? '<img src="' + esc(c.foto) + '" alt="" loading="lazy" decoding="async">' : '<span class="cx__crown"></span>') +
+        '<span class="cx__num">' + num + '</span><span class="cx__cap"><small>Colección</small>' + esc(c.nombre) + '</span></div>';
+      n++;
+    });
+    return '<div class="cats__panel cx' + (i ? '' : ' is-active') + '" role="tabpanel" id="cp-' + i + '" aria-labelledby="ct-' + i + '"' + (i ? ' hidden' : '') + ' data-stagger=".08">' +
+      '<div class="cx__list">' + rows + '</div><div class="cx__stage" aria-hidden="true">' + figs + '</div></div>';
   }).join('');
+  $$('.cx').forEach(function (box) {
+    var rows = $$('.cx__row', box), figs = $$('.cx__fig', box), cur = 0;
+    function on(k) {
+      if (k === cur) return;
+      rows[cur].classList.remove('is-on'); figs[cur].classList.remove('is-on');
+      cur = k; rows[k].classList.add('is-on'); figs[k].classList.add('is-on');
+    }
+    rows.forEach(function (r, k) {
+      r.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') on(k); });
+      r.addEventListener('focus', function () { on(k); });
+    });
+  });
   $('#mega-cats').innerHTML = CATEGORIAS.filter(function (c) { return c.campo === 'cat'; }).map(function (c) {
     return '<a href="#catalogo" data-campo="cat" data-valor="' + esc(c.valor) + '" data-label="' + esc(c.nombre) + '">' + esc(c.nombre) + '</a>';
   }).join('');

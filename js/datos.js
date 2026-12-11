@@ -41,7 +41,7 @@ var CATEGORIAS = [
          - los nombres van sin extensión (sirven jpg, png o webp)
          - si pones más de 2, las demás salen al abrir la joya
 
-   Nueva joya: copia un bloque, pégalo al final de su lista y sepáralo con coma.
+   Nueva joya: copia un bloque, pegar al final de su lista y lo separo con coma.
    precio: '' = precio a consultar. */
 
 /* ---------- anillos ---------- */

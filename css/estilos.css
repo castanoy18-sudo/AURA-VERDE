@@ -1586,3 +1586,73 @@ body.qv-lock .cf *,body.qv-lock .cf::before,body.qv-lock .cf::after,body.qv-lock
 #como-pedir::before,.brocado::before{will-change:transform;transform:translateZ(0)}
 /* adorno SVG (tallos y hojas): solo trabaja mientras aparece */
 .orn-title:not(.is-in) .orn__gem{animation:none}
+
+/* ===== Pie de página: versión móvil profesional (≤760px) ===== */
+.ftr__cta,.ftr__top{display:none}
+@media (max-width:760px){
+  .ftr{padding-top:40px}
+  .ftr .wrap{padding-inline:20px}
+  /* marca centrada + botón de WhatsApp */
+  .ftr__grid{grid-template-columns:1fr 1fr;gap:34px 18px}
+  .ftr__brand{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .ftr__brand .hdr__logo{justify-content:center!important;flex-wrap:nowrap}
+  .ftr__brand p{margin:14px auto 0;max-width:30ch;font-size:15px;line-height:1.65;color:#cfc9bb}
+  .ftr__cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:340px;min-height:52px;margin-top:22px;border-radius:999px;
+    background:linear-gradient(135deg,#f3d98b 0%,#e2bf68 55%,#b8923a 100%);color:#10130f!important;font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    box-shadow:0 10px 26px -10px rgba(226,194,122,.7),inset 0 0 0 1px rgba(255,244,205,.55)}
+  .ftr__cta svg{width:20px;height:20px}
+  .ftr__cta:active{transform:scale(.98)}
+  /* ayuda y contacto: dos columnas ordenadas */
+  .ftr__grid>div:nth-child(n+2){padding-top:26px;border-top:1px solid rgba(201,162,75,.2);min-width:0}
+  .ftr__grid>div:nth-child(n+2) h4{text-align:left}
+  .ftr__grid>div:nth-child(n+2) li{border-bottom:1px solid rgba(242,237,228,.07)}
+  .ftr__grid>div:nth-child(n+2) li:last-child{border-bottom:0}
+  .ftr li a{display:block;padding:11px 0;font-size:14.5px;overflow-wrap:anywhere}
+  .ftr #ftr-wa{font-size:13px;white-space:nowrap}
+  .ftr__hr{padding:10px 0;font-size:13px;line-height:1.5;color:#bfb9ac}
+  /* marca de agua y legales */
+  .ftr__big{margin-top:36px;font-size:clamp(30px,11.5vw,56px);letter-spacing:.1em}
+  .ftr__bottom{flex-direction:column;align-items:center;text-align:center;gap:10px;padding-block:22px 110px;font-size:12.5px}
+  .ftr__top{display:inline-flex;align-items:center;gap:6px;order:3;margin-top:6px;min-height:40px;padding:0 18px;border:1px solid rgba(201,162,75,.38);border-radius:999px;color:var(--gold-2,#e2c27a);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+  .ftr__top svg{width:14px;height:14px}
+}
+@media (max-width:760px){
+  .ftr__top{order:-1;margin:0 0 6px}
+  .ftr__big{margin-bottom:26px}
+  .ftr__bottom{padding-block:22px 96px}
+  .ftr::after{opacity:.16}
+}
+
+/* botón flotante: desaparece con suavidad sobre el pie */
+.wa{transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.wa.is-gone{opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .35s var(--ease),transform .35s var(--ease),visibility 0s .35s}
+.wa__tip{display:none!important}
+@media (max-width:760px){
+  .ftr__grid>div:nth-child(4){grid-column:1/-1}
+  .ftr__bottom{padding-block:22px 40px}
+}
+
+/* ===== Pie móvil: acabado sobrio (botón discreto, todo centrado, píldoras sutiles) ===== */
+@media (max-width:760px){
+  .ftr__cta{min-height:46px;max-width:280px;margin-top:20px;background:transparent;box-shadow:none;border:1px solid rgba(201,162,75,.55);
+    color:var(--gold-2,#e2c27a)!important;font-weight:400;font-size:12px;letter-spacing:.2em}
+  .ftr__cta svg{width:17px;height:17px}
+  .ftr__cta:active{background:rgba(201,162,75,.1)}
+  .ftr__grid{grid-template-columns:1fr;gap:0}
+  .ftr__grid>div:nth-child(n+2){grid-column:1/-1;text-align:center;padding:26px 0;border-top:1px solid rgba(201,162,75,.16)}
+  .ftr__grid>div:nth-child(n+2) h4{text-align:center;margin-bottom:14px}
+  .ftr__grid>div:nth-child(n+2) li{border-bottom:0}
+  /* colecciones: píldoras finas, casi invisibles */
+  #ftr-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  #ftr-cats li a{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:1px solid rgba(242,237,228,.14);border-radius:999px;background:transparent;color:#d9d3c5;font-size:13.5px;letter-spacing:.04em}
+  #ftr-cats li a:active{border-color:rgba(201,162,75,.5);color:var(--gold-2,#e2c27a)}
+  /* ayuda: enlaces en una fila centrada */
+  .ftr__grid>div:nth-child(3) ul{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 22px}
+  .ftr__grid>div:nth-child(3) li a{padding:8px 0;font-size:14px}
+  /* contacto centrado */
+  .ftr__grid>div:nth-child(4) ul{display:flex;flex-direction:column;align-items:center}
+  .ftr__grid>div:nth-child(4) li a{padding:6px 0;text-align:center}
+  .ftr #ftr-wa{margin-top:4px}
+  .ftr__hr{text-align:center}
+}
+@media (max-width:760px){.ftr__brand{padding-bottom:30px}.ftr__cta{letter-spacing:.16em;font-size:11.5px}}

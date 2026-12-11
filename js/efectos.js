@@ -200,10 +200,10 @@
   /* pestaña en segundo plano: todas las animaciones en pausa (0 CPU/GPU) */
   document.addEventListener('visibilitychange', function () { document.documentElement.classList.toggle('tab-off', document.hidden); });
 
-  var wa = $('.wa');
-  if (wa) {
-    setTimeout(function () { wa.classList.add('is-hint'); }, 3500);
-    setTimeout(function () { wa.classList.remove('is-hint'); }, 9000);
+  /* botón flotante de WhatsApp: se oculta mientras se ve el pie de página (ahí ya hay botón propio) */
+  var wa = $('.wa'), ft = $('.ftr');
+  if (wa && ft && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) { wa.classList.toggle('is-gone', en[0].isIntersecting); }, { threshold: 0 }).observe(ft);
   }
 
 })();
